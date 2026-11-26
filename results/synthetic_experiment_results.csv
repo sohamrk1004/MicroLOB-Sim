@@ -1,0 +1,10 @@
+event_number,event,best_bid,best_ask,spread,bid_depth,ask_depth,bid_levels,ask_levels,trade_count,execution_volume
+0,Initial empty book,,,,0,0,0,0,0,0
+1,Add first bid,100.0,,,40,0,1,0,0,0
+2,Add bid at lower price,100.0,,,70,0,2,0,0,0
+3,Add bid at existing price,100.0,,,90,0,2,0,0,0
+4,Add first ask,100.0,102.0,2.0,90,30,2,1,0,0
+5,Add ask at higher price,100.0,102.0,2.0,90,80,2,2,0,0
+6,Add ask at existing price,100.0,102.0,2.0,90,105,2,2,0,0
+7,Process incoming buy order,100.0,103.0,3.0,90,40,2,1,3,65
+8,Add bid after execution,101.0,103.0,2.0,105,40,3,1,3,65
