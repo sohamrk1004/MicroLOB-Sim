@@ -1,0 +1,81 @@
+{
+    "experiment_name": "Synthetic Order Book Structural Experiment",
+    "experiment_type": "Deterministic synthetic experiment",
+    "parameters": {
+        "resting_orders": [
+            {
+                "order_id": "B001",
+                "side": "BUY",
+                "price": 100.0,
+                "quantity": 40,
+                "timestamp": 1
+            },
+            {
+                "order_id": "B002",
+                "side": "BUY",
+                "price": 99.0,
+                "quantity": 30,
+                "timestamp": 2
+            },
+            {
+                "order_id": "B003",
+                "side": "BUY",
+                "price": 100.0,
+                "quantity": 20,
+                "timestamp": 3
+            },
+            {
+                "order_id": "S001",
+                "side": "SELL",
+                "price": 102.0,
+                "quantity": 30,
+                "timestamp": 4
+            },
+            {
+                "order_id": "S002",
+                "side": "SELL",
+                "price": 103.0,
+                "quantity": 50,
+                "timestamp": 5
+            },
+            {
+                "order_id": "S003",
+                "side": "SELL",
+                "price": 102.0,
+                "quantity": 25,
+                "timestamp": 6
+            }
+        ],
+        "incoming_order": {
+            "order_id": "B004",
+            "side": "BUY",
+            "price": 103.0,
+            "quantity": 65,
+            "timestamp": 7
+        },
+        "final_resting_order": {
+            "order_id": "B005",
+            "side": "BUY",
+            "price": 101.0,
+            "quantity": 15,
+            "timestamp": 8
+        }
+    },
+    "random_seed": {
+        "value": null,
+        "status": "Not applicable",
+        "reason": "The experiment uses a fixed event sequence and no random generation."
+    },
+    "event_count": 8,
+    "recorded_state_count": 9,
+    "output": {
+        "csv_path": "results\\synthetic_experiment_results.csv",
+        "sha256": "4d7bb9035f6b684483dd182a65634ffea303b765e684e67ded2ee35cd7234e16"
+    },
+    "software": {
+        "python_version": "3.14.3",
+        "python_implementation": "CPython",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "git_commit": "0173438f6ac35206bfedd7c2872dcd3eb30e1561"
+    }
+}
