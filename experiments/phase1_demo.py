@@ -62,7 +62,7 @@ def print_trades(book):
 def main():
     book = OrderBook()
 
-    print("PHASE 1: LIMIT ORDER BOOK DEMONSTRATION")
+    print("LIMIT ORDER BOOK DEMONSTRATION")
     print("Continuous double auction with price-time priority")
 
     # Add resting buy orders
