@@ -120,4 +120,35 @@ def test_remaining_exceeds_original():
             timestamp=10
         )
 
-        
+def test_empty_order_id_is_rejected():
+    with pytest.raises(ValueError):
+        Order("", "BUY", 100, 10, 10, 1)
+
+
+def test_whitespace_order_id_is_rejected():
+    with pytest.raises(ValueError):
+        Order("   ", "BUY", 100, 10, 10, 1)
+
+
+@pytest.mark.parametrize("price", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_price_is_rejected(price):
+    with pytest.raises(ValueError):
+        Order("BAD_PRICE", "BUY", price, 10, 10, 1)
+
+
+@pytest.mark.parametrize("quantity", [1.5, "10", True, None])
+def test_non_integer_original_quantity_is_rejected(quantity):
+    with pytest.raises((ValueError, TypeError)):
+        Order("BAD_QUANTITY", "BUY", 100, quantity, 10, 1)
+
+
+@pytest.mark.parametrize("quantity", [1.5, "10", True, None])
+def test_non_integer_remaining_quantity_is_rejected(quantity):
+    with pytest.raises((ValueError, TypeError)):
+        Order("BAD_REMAINING", "BUY", 100, 10, quantity, 1)
+
+
+@pytest.mark.parametrize("timestamp", [-1, 1.5, "1", True, None])
+def test_invalid_timestamp_is_rejected(timestamp):
+    with pytest.raises((ValueError, TypeError)):
+        Order("BAD_TIMESTAMP", "BUY", 100, 10, 10, timestamp)

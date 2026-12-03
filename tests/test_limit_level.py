@@ -1,3 +1,4 @@
+import pytest
 from experiments.limit_level import LimitLevel
 from experiments.order_model import Order
 
@@ -117,3 +118,12 @@ def test_removal():
 
     assert removed.order_id == "BUY002"
     assert level.is_empty() is True
+
+def test_order_with_mismatched_price_is_rejected():
+    level = LimitLevel(100.0)
+    order = Order("BUY_MISMATCH", "BUY", 101.0, 10, 10, 1)
+
+    with pytest.raises(ValueError, match="price level"):
+        level.add_order(order)
+
+    assert level.orders == []

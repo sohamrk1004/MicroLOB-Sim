@@ -1,5 +1,6 @@
 
 from dataclasses import dataclass
+import math
 
 
 @dataclass
@@ -12,22 +13,45 @@ class Order:
     timestamp: int
 
     def __post_init__(self):
+        if not isinstance(self.order_id, str) or not self.order_id.strip():
+            raise ValueError("Order ID must be a non-empty string.")
+
         if self.side not in ("BUY", "SELL"):
             raise ValueError("Invalid side: Only BUY and SELL is accepted.")
 
-        if self.price <= 0:
-            raise ValueError("Price must be positive.")
+        if (
+            isinstance(self.price, bool)
+            or not isinstance(self.price, (int, float))
+            or not math.isfinite(self.price)
+            or self.price <= 0
+        ):
+            raise ValueError("Price must be a finite positive number.")
 
-        if self.original_quantity <= 0:
-            raise ValueError("Original quantity must be positive.")
+        if (
+            isinstance(self.original_quantity, bool)
+            or not isinstance(self.original_quantity, int)
+            or self.original_quantity <= 0
+        ):
+            raise ValueError("Original quantity must be a positive integer.")
 
-        if self.remaining_quantity < 0:
-            raise ValueError("Remaining quantity cannot be negative.")
+        if (
+            isinstance(self.remaining_quantity, bool)
+            or not isinstance(self.remaining_quantity, int)
+            or self.remaining_quantity < 0
+        ):
+            raise ValueError("Remaining quantity must be a non-negative integer.")
 
         if self.remaining_quantity > self.original_quantity:
             raise ValueError(
                 "Remaining quantity cannot exceed original quantity."
             )
+
+        if (
+            isinstance(self.timestamp, bool)
+            or not isinstance(self.timestamp, int)
+            or self.timestamp < 0
+        ):
+            raise ValueError("Timestamp must be a non-negative integer.")
 
 
 def main():

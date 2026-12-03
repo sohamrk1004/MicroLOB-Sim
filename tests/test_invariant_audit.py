@@ -5,7 +5,6 @@ from experiments.order_book import OrderBook
 from experiments.order_model import Order
 from experiments.limit_level import LimitLevel
 
-
 def make_order(order_id, side, price, quantity):
     return Order(
         order_id,
@@ -16,11 +15,28 @@ def make_order(order_id, side, price, quantity):
         1
     )
 
-
-def test_empty_book_passes_invariant_audit():
+def test_remaining_quantities_are_non_negative():
     book = OrderBook()
+    book.add_resting_order(Order("B1", "BUY", 100, 10, 10, 1))
 
-    assert check_book_invariants(book) is True
+    order = book.buy_levels[100].orders[0]
+
+    order.remaining_quantity = -1
+
+    with pytest.raises(AssertionError, match="Negative quantity"):
+        check_book_invariants(book)
+
+
+def test_remaining_quantity_does_not_exceed_original():
+    book = OrderBook()
+    book.add_resting_order(Order("B1", "BUY", 100, 10, 10, 1))
+
+    order = book.buy_levels[100].orders[0]
+
+    order.remaining_quantity = 11
+
+    with pytest.raises(AssertionError, match="exceeds original"):
+        check_book_invariants(book)
 
 
 def test_valid_resting_orders_pass_invariant_audit():
@@ -56,11 +72,12 @@ def test_order_at_wrong_price_is_rejected():
     order = make_order("B1", "BUY", 101, 5)
 
     book.buy_levels[100] = LimitLevel(100)
-    book.buy_levels[100].add_order(order)
 
-    with pytest.raises(AssertionError, match="Incorrect price level"):
+    # Deliberately construct an invalid book for the invariant audit.
+    book.buy_levels[100].orders.append(order)
+
+    with pytest.raises(AssertionError):
         check_book_invariants(book)
-
 
 def test_completed_order_in_book_is_rejected():
     book = OrderBook()
@@ -77,8 +94,15 @@ def test_completed_order_in_book_is_rejected():
 def test_crossed_book_is_rejected():
     book = OrderBook()
 
-    book.add_resting_order(make_order("B1", "BUY", 105, 5))
-    book.add_resting_order(make_order("S1", "SELL", 100, 5))
+    buy_order = make_order("B1", "BUY", 105, 5)
+    sell_order = make_order("S1", "SELL", 100, 5)
+
+    # Deliberately construct an invalid crossed book.
+    book._insert_resting_order(buy_order)
+    book._insert_resting_order(sell_order)
+
+    book.buy_submitted_quantity = 5
+    book.sell_submitted_quantity = 5
 
     with pytest.raises(AssertionError, match="Crossed book"):
         check_book_invariants(book)

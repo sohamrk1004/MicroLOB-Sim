@@ -13,7 +13,7 @@ def get_resting_orders(book):
 
 def test_remaining_quantities_are_non_negative():
     book = OrderBook()
-    book.add_resting_order(Order("B1", "BUY", 100, 10, 5, 1))
+    book.add_resting_order(Order("B1", "BUY", 100, 10, 10, 1))
 
     for order in get_resting_orders(book):
         assert order.remaining_quantity >= 0
@@ -21,7 +21,7 @@ def test_remaining_quantities_are_non_negative():
 
 def test_remaining_quantity_does_not_exceed_original():
     book = OrderBook()
-    book.add_resting_order(Order("B1", "BUY", 100, 10, 5, 1))
+    book.add_resting_order(Order("B1", "BUY", 100, 10, 10, 1))
 
     for order in get_resting_orders(book):
         assert order.remaining_quantity <= order.original_quantity

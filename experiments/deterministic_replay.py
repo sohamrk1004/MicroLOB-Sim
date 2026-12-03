@@ -73,7 +73,7 @@ def replay_events(events):
         state_before = deepcopy(book.get_snapshot())
         trades_before = len(book.trades)
 
-        process_event(book, event)
+        process_event(book, deepcopy(event))
 
         state_after = deepcopy(book.get_snapshot())
 

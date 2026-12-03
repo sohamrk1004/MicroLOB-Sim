@@ -23,13 +23,39 @@ class OrderBook:
         self.sell_cancelled_quantity = 0
 
     def add_resting_order(self, order: Order):
-        self._insert_resting_order(order)
+        if self._has_active_order_id(order.order_id):
+            raise ValueError(
+                f"Order ID {order.order_id} is already active"
+            )
+
+        if order.remaining_quantity == 0:
+            raise ValueError("Cannot add a completed order to the book")
 
         if order.side == "BUY":
+            best_ask = self.get_best_ask()
+
+            if best_ask is not None and order.price >= best_ask:
+                raise ValueError(
+                    "Cannot directly insert a BUY order that crosses "
+                    "the best ask. Use process_order() instead."
+                )
+
             self.buy_submitted_quantity += order.original_quantity
+
         else:
+            best_bid = self.get_best_bid()
+
+            if best_bid is not None and order.price <= best_bid:
+                raise ValueError(
+                    "Cannot directly insert a SELL order that crosses "
+                    "the best bid. Use process_order() instead."
+                )
+
             self.sell_submitted_quantity += order.original_quantity
 
+        self._insert_resting_order(order)
+
+        check_book_invariants(self)
     def _insert_resting_order(self, order: Order):
         if order.remaining_quantity == 0:
             raise ValueError("Cannot add a completed order to the book")
@@ -88,6 +114,11 @@ class OrderBook:
     def process_order(self, order: Order):
         if order.remaining_quantity == 0:
             raise ValueError("Cannot process a completed order")
+
+        if self._has_active_order_id(order.order_id):
+            raise ValueError(
+                f"Order ID {order.order_id} is already active"
+            )
 
         if order.side == "BUY":
             self.buy_submitted_quantity += order.original_quantity
@@ -276,6 +307,14 @@ class OrderBook:
 
         return False
 
+    def _has_active_order_id(self, order_id: str) -> bool:
+        for levels in (self.buy_levels, self.sell_levels):
+            for level in levels.values():
+                for order in level.orders:
+                    if order.order_id == order_id:
+                        return True
+
+        return False
 
 if __name__ == "__main__":
     order1 = Order("BUY001", "BUY", 100.0, 20, 20, 1)

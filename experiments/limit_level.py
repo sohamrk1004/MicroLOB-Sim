@@ -8,6 +8,11 @@ class LimitLevel:
         self.orders: list[Order] = []
 
     def add_order(self, order: Order) -> None:
+        if order.price != self.price:
+            raise ValueError(
+                f"Order price {order.price} does not match price level {self.price}."
+            )
+
         self.orders.append(order)
 
     def get_first_order(self) -> Order | None:

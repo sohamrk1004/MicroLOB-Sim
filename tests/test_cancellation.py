@@ -67,3 +67,29 @@ def test_cancel_unknown_order():
     assert book.get_best_ask() == 100
     assert book.sell_cancelled_quantity == 0
     assert book.check_quantity_conservation()
+
+
+def test_duplicate_active_order_id_is_rejected():
+    book = OrderBook()
+
+    book.process_order(make_order("S1", price=100))
+    book.process_order(make_order("S2", price=101))
+
+    with pytest.raises(ValueError, match="already active"):
+        book.process_order(make_order("S1", price=102))
+
+    assert [order.order_id for order in book.sell_levels[100].orders] == ["S1"]
+    assert [order.order_id for order in book.sell_levels[101].orders] == ["S2"]
+    assert book.check_quantity_conservation()
+
+
+def test_duplicate_active_order_id_is_rejected_by_direct_insertion():
+    book = OrderBook()
+
+    book.add_resting_order(make_order("S1", price=100))
+
+    with pytest.raises(ValueError, match="already active"):
+        book.add_resting_order(make_order("S1", price=101))
+
+    assert list(book.sell_levels) == [100]
+    assert book.check_quantity_conservation()

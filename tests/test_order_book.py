@@ -1,4 +1,4 @@
-
+import pytest
 from experiments.order_book import OrderBook
 from experiments.order_model import Order
 from experiments.trade import Trade
@@ -549,3 +549,54 @@ def test_snapshot_does_not_mutate_book():
     assert order.remaining_quantity == 10
     assert len(book.buy_levels[100].orders) == 1
 
+
+def test_direct_buy_insertion_rejects_crossing_best_ask():
+    book = OrderBook()
+    book.add_resting_order(Order("S1", "SELL", 100, 10, 10, 1))
+
+    order = Order("B1", "BUY", 100, 5, 5, 2)
+
+    with pytest.raises(ValueError, match="cross"):
+        book.add_resting_order(order)
+
+    assert book.get_best_ask() == 100
+    assert book.get_best_bid() is None
+    assert book.trades == []
+    assert book.buy_submitted_quantity == 0
+
+
+def test_direct_sell_insertion_rejects_crossing_best_bid():
+    book = OrderBook()
+    book.add_resting_order(Order("B1", "BUY", 100, 10, 10, 1))
+
+    order = Order("S1", "SELL", 100, 5, 5, 2)
+
+    with pytest.raises(ValueError, match="cross"):
+        book.add_resting_order(order)
+
+    assert book.get_best_bid() == 100
+    assert book.get_best_ask() is None
+    assert book.trades == []
+    assert book.sell_submitted_quantity == 0
+
+
+def test_direct_buy_insertion_accepts_non_crossing_price():
+    book = OrderBook()
+    book.add_resting_order(Order("S1", "SELL", 105, 10, 10, 1))
+
+    book.add_resting_order(Order("B1", "BUY", 104, 5, 5, 2))
+
+    assert book.get_best_bid() == 104
+    assert book.get_best_ask() == 105
+    assert book.check_quantity_conservation()
+
+
+def test_direct_sell_insertion_accepts_non_crossing_price():
+    book = OrderBook()
+    book.add_resting_order(Order("B1", "BUY", 100, 10, 10, 1))
+
+    book.add_resting_order(Order("S1", "SELL", 101, 5, 5, 2))
+
+    assert book.get_best_bid() == 100
+    assert book.get_best_ask() == 101
+    assert book.check_quantity_conservation()

@@ -37,3 +37,26 @@ def test_both_replays_preserve_quantity_conservation():
 
     assert first["quantity_conserved"] is True
     assert second["quantity_conserved"] is True
+
+
+def test_replay_does_not_mutate_original_events():
+    events = create_event_sequence()
+
+    original_events = [
+        event.to_dict()
+        for event in events
+    ]
+
+    first_history, first_state = replay_events(events)
+
+    current_events = [
+        event.to_dict()
+        for event in events
+    ]
+
+    assert current_events == original_events
+
+    second_history, second_state = replay_events(events)
+
+    assert second_history == first_history
+    assert second_state == first_state
